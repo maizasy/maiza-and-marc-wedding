@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
@@ -8,59 +9,75 @@ export default function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 50);
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  
-const navLinks = [
+  const navLinks = [
   { name: 'Wedding Details', href: '#venue' },
   { name: 'Gifts', href: '#registry' },
-  { name: 'RSVP', href: '#rsvp' },
+  { name: 'Upload Photo', href: '#/photos' },
 ];
 
   const handleLinkClick = (href: string) => {
     setIsMobileMenuOpen(false);
+
+    if (href === '#/photos') {
+      window.location.hash = '#/photos';
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (window.location.hash === '#/photos') {
+      window.location.hash = '';
+      window.setTimeout(() => {
+        scrollToSection(href);
+      }, 100);
+      return;
+    }
+
+    scrollToSection(href);
+  };
+
+  const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
+
     if (element) {
-      // Smooth scroll adjustment for sticky header
       const headerOffset = 90;
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      const offsetPosition =
+        elementPosition + window.pageYOffset - headerOffset;
 
       window.scrollTo({
         top: offsetPosition,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
   };
 
-  const headerTextClass = isScrolled ? 'text-primary' : 'text-white drop-shadow-sm';
-  const headerMutedClass = isScrolled ? 'text-primary/60' : 'text-white/70';
+  const headerTextClass = isScrolled
+    ? 'text-primary'
+    : 'text-white drop-shadow-sm';
+
   const navHoverBorderBg = isScrolled ? 'bg-primary' : 'bg-white';
-  const btnClass = isScrolled 
-    ? 'border-primary/25 text-primary hover:bg-primary hover:text-base hover:border-primary' 
+
+  const btnClass = isScrolled
+    ? 'border-primary/25 text-primary hover:bg-primary hover:text-base hover:border-primary'
     : 'border-white/25 text-white hover:bg-white hover:text-primary hover:border-white';
 
   return (
     <>
-      <header 
+      <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled 
-            ? 'bg-base/90 backdrop-blur-md border-b border-border-color/30 py-5 shadow-[0_4px_30px_rgba(0,0,0,0.02)]' 
+          isScrolled
+            ? 'bg-base/90 backdrop-blur-md border-b border-border-color/30 py-5 shadow-[0_4px_30px_rgba(0,0,0,0.02)]'
             : 'bg-transparent py-10 sm:py-12'
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-12 flex items-center justify-between relative">
-          
-          {/* Desktop Link Layout (Occupies left side with breathing room) */}
           <nav className="hidden md:flex items-center gap-12">
             {navLinks.map((link) => (
               <a
@@ -70,15 +87,20 @@ const navLinks = [
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}
-                className={`relative font-sans text-[11px] font-semibold tracking-[0.3em] uppercase transition-colors duration-500 py-2 group select-none cursor-pointer ${isScrolled ? 'text-primary/70 hover:text-primary' : 'text-white/85 hover:text-white'}`}
+                className={`relative font-sans text-[11px] font-semibold tracking-[0.3em] uppercase transition-colors duration-500 py-2 group select-none cursor-pointer ${
+                  isScrolled
+                    ? 'text-primary/70 hover:text-primary'
+                    : 'text-white/85 hover:text-white'
+                }`}
               >
                 {link.name}
-                <span className={`absolute bottom-0 left-1/2 w-0 h-[1px] transition-all duration-300 ease-out group-hover:w-full group-hover:left-0 ${navHoverBorderBg}`}></span>
+                <span
+                  className={`absolute bottom-0 left-1/2 w-0 h-[1px] transition-all duration-300 ease-out group-hover:w-full group-hover:left-0 ${navHoverBorderBg}`}
+                ></span>
               </a>
             ))}
           </nav>
 
-          {/* Luxury CTA / RSVP Button (Occupies right side alignment) */}
           <div className="hidden md:block">
             <a
               href="#rsvp"
@@ -92,28 +114,32 @@ const navLinks = [
             </a>
           </div>
 
-          {/* Mobile Layout Minimal Triggers when branding is removed */}
           <div className="md:hidden flex items-center justify-between w-full">
-            <span className={`font-serif text-[13px] sm:text-sm tracking-[0.15em] uppercase transition-colors duration-500 ${isMobileMenuOpen ? 'text-primary' : headerTextClass}`}>
+            <span
+              className={`font-serif text-[13px] sm:text-sm tracking-[0.15em] uppercase transition-colors duration-500 ${
+                isMobileMenuOpen ? 'text-primary' : headerTextClass
+              }`}
+            >
               Maiza & Marc
             </span>
+
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-1.5 focus:outline-none focus:ring-1 focus:ring-primary/10 rounded transition-all active:scale-90 cursor-pointer ${isMobileMenuOpen ? 'text-primary' : headerTextClass}`}
+              className={`p-1.5 focus:outline-none focus:ring-1 focus:ring-primary/10 rounded transition-all active:scale-90 cursor-pointer ${
+                isMobileMenuOpen ? 'text-primary' : headerTextClass
+              }`}
               aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? (
-                <X size={20} className="transition-transform duration-300 rotate-90" strokeWidth={1.2} />
-              ) : (
-                <Menu size={20} className="transition-transform duration-300 hover:scale-105" strokeWidth={1.2} />
-              )}
+  <X size={20} className="transition-transform duration-300 rotate-90" strokeWidth={1.2} />
+) : (
+  <Menu size={20} className="transition-transform duration-300 hover:scale-105" strokeWidth={1.2} />
+)}
             </button>
           </div>
-
         </div>
       </header>
 
-      {/* Luxury Full-Screen Slide Overlay */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -123,9 +149,10 @@ const navLinks = [
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-0 bg-base z-40 md:hidden flex flex-col justify-between pt-36 pb-16 px-8 sm:px-12"
           >
-            {/* Elegant Floral/Nordic Watermark Background element for Expensive feel */}
             <div className="absolute inset-x-0 bottom-0 top-1/4 flex items-center justify-center pointer-events-none select-none opacity-[0.02]">
-            <span className="font-serif text-[18vw] font-black italic text-primary">M & M</span>
+              <span className="font-serif text-[18vw] font-black italic text-primary">
+                M & M
+              </span>
             </div>
 
             <nav className="flex flex-col gap-8 relative z-10">
@@ -134,7 +161,11 @@ const navLinks = [
                   key={link.name}
                   initial={{ opacity: 0, x: -15 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.08, duration: 0.5, ease: "easeOut" }}
+                  transition={{
+                    delay: idx * 0.08,
+                    duration: 0.5,
+                    ease: 'easeOut',
+                  }}
                 >
                   <a
                     href={link.href}
@@ -150,14 +181,14 @@ const navLinks = [
               ))}
             </nav>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.6 }}
               className="flex flex-col gap-8 items-center relative z-10"
             >
               <div className="w-12 h-[1px] bg-border-color/60"></div>
-              
+
               <a
                 href="#rsvp"
                 onClick={(e) => {
@@ -170,7 +201,7 @@ const navLinks = [
               </a>
 
               <p className="text-[10px] font-sans tracking-[0.25em] uppercase text-primary/40 font-light text-center">
-                Maiza & Marc  —  April 10, 2027
+                Maiza & Marc — April 10, 2027
               </p>
             </motion.div>
           </motion.div>
